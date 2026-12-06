@@ -6,7 +6,7 @@ Purpose: inspect large Target and Donor IPSWs locally without uploading firmware
 
 ## 1. Storage layout
 
-Use a drive with sufficient free space. SSD is preferred.
+Use a drive with sufficient free space. SSD is preferred. With approximately 40–60 GB free and 8 GB RAM, start with metadata-only inspection. Whether both IPSWs can be stored together depends on their actual file sizes; measure them before copying or downloading. Do not assume there is enough room for both archives plus extracted payloads.
 
 ~~~text
 D:\PhoenixSE\
@@ -22,7 +22,7 @@ D:\PhoenixSE\
   logs\
 ~~~
 
-Keep IPSW originals immutable. Do not unpack both IPSWs into full directory trees. Extract only the specific member needed for the next analysis step.
+Keep IPSW originals immutable. Do not unpack either IPSW into a full directory tree. First inventory and hash both archives without extracting kernelcache members. Only extract a specific member after checking its uncompressed size and available disk space. Process Target and Donor sequentially.
 
 ## 2. Install baseline tools
 
@@ -91,11 +91,47 @@ $ListMembers | & $PY - $Donor
 
 Save outputs separately. Confirm one root BuildManifest.plist. Select the kernelcache by exact basename only after reviewing the listing. If duplicate basenames exist, stop and resolve ambiguity rather than guessing.
 
-## 6. Run Phoenix IPSW Evidence Inspector one firmware at a time
+## 6. Run metadata-only inspection first
+
+The first pass must not extract the kernelcache. It verifies the IPSW hash, reads BuildManifest identity, locates the exact member, and hashes the ZIP-decompressed member as a stream. This produces useful evidence without writing a large payload to disk.
+
+Target first pass:
+
+~~~powershell
+Set-Location D:\\PhoenixSE\\source
+$TargetArgs = @(
+  "tools\\phoenix-evidence\\phoenix_evidence.py", $Target,
+  "--kernelcache", "EXACT_TARGET_KERNELCACHE_BASENAME",
+  "--out", "D:\\PhoenixSE\\reports\\target\\ipsw-evidence.json"
+)
+& $PY @TargetArgs
+~~~
+
+Run the equivalent command for Donor, changing the IPSW, exact member basename and report path. Review both reports and the ZIP member listings before deciding whether extraction is necessary.
+
+## 7. Extract only after a disk-space check
+
+The inspector streams the selected ZIP member to a local output when `--extract-kernelcache` is supplied. Before doing so, compare the reported `uncompressed_size_bytes` with the free space shown by `Get-PSDrive`. Keep a practical reserve for Windows, temporary files and paging; do not start extraction if the remaining free space would become uncomfortably low. Do not create a second copy of the same payload.
+
+Example for Target (only if the next analysis step needs the raw member and space is sufficient):
+
+~~~powershell
+$TargetArgs = @(
+  "tools\\phoenix-evidence\\phoenix_evidence.py", $Target,
+  "--kernelcache", "EXACT_TARGET_KERNELCACHE_BASENAME",
+  "--extract-kernelcache", "D:\\PhoenixSE\\workspace\\target\\kernelcache.im4p",
+  "--out", "D:\\PhoenixSE\\reports\\target\\ipsw-evidence-extracted.json"
+)
+& $PY @TargetArgs
+~~~
+
+Repeat for Donor only after Target inspection is complete and disk capacity has been checked again.
+
+## 8. Inspector behavior and interpretation
 
 The inspector streams IPSW SHA-256 and selected ZIP-member hashing in 1 MiB chunks. It reads the BuildManifest plist and can optionally extract one selected kernelcache member. It does not decode the IM4P payload.
 
-Target example (replace the member name with the exact basename from step 5):
+Replace the member name with the exact basename from the archive listing. The no-extraction command above is the required first pass; extraction is optional.
 
 ~~~powershell
 Set-Location D:\PhoenixSE\source
@@ -127,13 +163,13 @@ Important:
 - Stop if the reported product/build identity does not match the expected firmware.
 - Do not use the default kernelcache name blindly.
 
-## 7. Payload triage: critical RAM warning
+## 9. Payload triage: critical RAM warning
 
 The current tools/phoenix-payload/phoenix_payload.py implementation reads its entire input into memory. On an 8 GB machine, do not feed it a large kernelcache or multi-gigabyte payload. This may exhaust RAM or cause heavy paging.
 
 Use it only for small selected payloads whose sizes have been checked first. For large kernelcache files, preserve them locally and defer deep parsing until a streaming/seek-based payload inspector exists. Other analyzers may also load complete inputs; inspect their source before passing large files.
 
-## 8. Low-memory operating rules
+## 10. Low-memory operating rules
 
 1. Process Target first, then close the process before starting Donor.
 2. Never extract both full IPSW filesystems at once.
@@ -146,7 +182,7 @@ Use it only for small selected payloads whose sizes have been checked first. For
 9. Record command lines, timestamps, tool versions, Phoenix source commit, input hashes and output hashes.
 10. If a parser requires a full in-memory byte array, defer it until a streaming or memory-mapped implementation is available.
 
-## 9. First evidence handoff
+## 11. First evidence handoff
 
 Initially share only Target and Donor ipsw-evidence.json reports, their kernelcache member listings, and a text file with Python, ipsw, Git and Phoenix commit versions.
 
@@ -166,13 +202,13 @@ $BundleArgs = @(
 
 Inspect the ZIP contents and manually review every report for identifiers before sharing. Automated identifier detection is not a complete privacy audit.
 
-## 10. Acceptance gate before deeper analysis
+## 12. Acceptance gate before deeper analysis
 
 Do not begin target/donor kernel compatibility comparison until Target and Donor ProductType, ProductVersion and ProductBuildVersion are recorded from their own BuildManifest; IPSW SHA-256 values and exact kernelcache member names are recorded; uncompressed ZIP-member hashes and sizes are recorded; every report is tied to the Phoenix source commit and tool version; and no identity or provenance ambiguity remains.
 
 Passing this gate establishes traceable inputs only. It does not prove A9/A13 kernel, driver, restore, or boot compatibility.
 
-## 11. Engineering gaps identified
+## 13. Engineering gaps identified
 
 - Add a streaming ZIP member inventory/export command to Phoenix.
 - Add BuildManifest expected-ProductType validation.
