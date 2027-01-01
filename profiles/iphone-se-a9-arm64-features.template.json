@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "tool": "Phoenix ARM64 CPU Feature Profile",
+  "status": "template",
+  "identity": {
+    "target": "iPhone SE (1st generation, 2016)",
+    "board": "iPhone8,4 / n69",
+    "soc": "Apple A9",
+    "source": "Unverified template; populate from cited technical documentation and/or target hardware evidence."
+  },
+  "features": {
+    "SVE": "unknown",
+    "SVE2": "unknown",
+    "SME": "unknown",
+    "BTI": "unknown",
+    "PAuth": "unknown",
+    "LSE": "unknown",
+    "CRC32": "unknown",
+    "AES": "unknown",
+    "SHA1": "unknown",
+    "SHA256": "unknown",
+    "SHA512": "unknown",
+    "SM3": "unknown",
+    "SM4": "unknown"
+  },
+  "evidence": [],
+  "policy": "Do not change unknown to supported/unsupported without recording a source, exact CPU revision or hardware test method, and evidence hash."
+}
