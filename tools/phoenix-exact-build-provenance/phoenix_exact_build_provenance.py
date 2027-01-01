@@ -66,7 +66,7 @@ def validate(paths):
     if missing_manifest_hash: issues.append("BuildManifest SHA-256 is not supplied by one or more inspector reports; manifest-byte provenance remains incomplete.")
     return {
       "schema_version":1,"tool":"Phoenix Exact Build Provenance Validator",
-      "status":"validated_release_identity" if donor_match and a9_product_type_check else "incomplete_or_mismatch",
+      "status":"validated_release_identity" if donor_match and a9_product_type_check and not missing_manifest_hash else "incomplete_or_mismatch",
       "donor_release_policy":{"rule":"A8 AudioOS and A13 iOS ProductVersion must match exactly, including patch version.",
         "audioos_product_version":a8,"ios_product_version":a13,"exact_match":donor_match},
       "platforms":reports,
@@ -83,7 +83,7 @@ def validate(paths):
       ],
       "limitations":[
         "The validator hashes exact JSON report bytes but does not reopen or rehash the original IPSW files.",
-        "Phoenix IPSW Evidence Inspector currently does not emit a BuildManifest byte hash; missing manifest hashes are explicitly reported rather than fabricated.",
+        "Older inspector reports may lack a BuildManifest byte hash; the current inspector emits it, and missing values remain explicitly incomplete.",
         "No Apple signature verification, firmware modification, decryption, patching, signing, execution, or restore is performed."
       ]
     }
