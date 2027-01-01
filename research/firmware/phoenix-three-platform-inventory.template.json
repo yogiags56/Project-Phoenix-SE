@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "tool": "Phoenix Three-Platform Firmware Inventory",
+  "status": "template",
+  "note": "Template only. Replace nulls only with values verified from the exact local IPSW and BuildManifest. Do not infer build identifiers or claim donor compatibility.",
+  "platforms": {
+    "target_a9": {
+      "role": "native_target",
+      "device": "iPhone SE (1st generation, 2016)",
+      "expected_product_type": "iPhone8,4",
+      "expected_board_identity": "n69",
+      "soc": "Apple A9",
+      "intended_firmware": "iOS 15.8.8",
+      "observed_identity": {
+        "product_type": null,
+        "product_version": null,
+        "build_version": null,
+        "build_train": null,
+        "board_identity": null,
+        "build_manifest_sha256": null,
+        "ipsw_sha256": null
+      },
+      "inspector_report": null,
+      "notes": []
+    },
+    "donor_kernel_a8": {
+      "role": "kernel_research_donor",
+      "device": "HomePod (1st generation)",
+      "expected_product_type": null,
+      "expected_board_identity": null,
+      "soc": "Apple A8",
+      "intended_firmware": "AudioOS 27",
+      "observed_identity": {
+        "product_type": null,
+        "product_version": null,
+        "build_version": null,
+        "build_train": null,
+        "board_identity": null,
+        "build_manifest_sha256": null,
+        "ipsw_sha256": null
+      },
+      "inspector_report": null,
+      "notes": [
+        "Do not assume HomePod IPSW ProductType or board identity; obtain from exact BuildManifest.",
+        "Kernel is a research candidate only, not a pre-approved A9 kernel."
+      ]
+    },
+    "donor_userspace_a13": {
+      "role": "userspace_research_donor",
+      "device": "iPhone SE (2nd generation, 2020)",
+      "expected_product_type": null,
+      "expected_board_identity": null,
+      "soc": "Apple A13",
+      "intended_firmware": "iOS 27.3",
+      "observed_identity": {
+        "product_type": null,
+        "product_version": null,
+        "build_version": null,
+        "build_train": null,
+        "board_identity": null,
+        "build_manifest_sha256": null,
+        "ipsw_sha256": null
+      },
+      "inspector_report": null,
+      "notes": [
+        "Do not assume ProductType or board identity; obtain from exact BuildManifest.",
+        "Userspace is a research candidate only; inspect ARM64/ARM64e slices and dependencies."
+      ]
+    }
+  },
+  "evidence_policy": {
+    "firmware_inspector": "Run Phoenix Firmware Inspector independently on each exact IPSW.",
+    "provenance": "Record the SHA-256 of the IPSW, BuildManifest, and report.",
+    "secrets": "Never include ECID, serial number, private keys, personalized ticket data, or other device secrets.",
+    "compatibility": "Inventory identity is not evidence of kernel, userspace, driver, or hardware compatibility."
+  }
+}
