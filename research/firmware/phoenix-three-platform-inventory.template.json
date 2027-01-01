@@ -2,7 +2,7 @@
   "schema_version": 1,
   "tool": "Phoenix Three-Platform Firmware Inventory",
   "status": "template",
-  "note": "Template only. Replace nulls only with values verified from the exact local IPSW and BuildManifest. Do not infer build identifiers or claim donor compatibility.",
+  "note": "Template only. Replace nulls only with values verified from exact local firmware and BuildManifest. The AudioOS and iOS donor versions are a synchronized pair and must match exactly (including patch version). Do not infer build identifiers or claim donor compatibility.",
   "platforms": {
     "target_a9": {
       "role": "native_target",
@@ -29,7 +29,7 @@
       "expected_product_type": null,
       "expected_board_identity": null,
       "soc": "Apple A8",
-      "intended_firmware": "AudioOS 27",
+      "intended_firmware": "AudioOS 27.3.1 (example matched release; verify exact firmware)",
       "observed_identity": {
         "product_type": null,
         "product_version": null,
@@ -51,7 +51,7 @@
       "expected_product_type": null,
       "expected_board_identity": null,
       "soc": "Apple A13",
-      "intended_firmware": "iOS 27.3",
+      "intended_firmware": "iOS 27.3.1 (example matched release; verify exact firmware)",
       "observed_identity": {
         "product_type": null,
         "product_version": null,
@@ -73,5 +73,14 @@
     "provenance": "Record the SHA-256 of the IPSW, BuildManifest, and report.",
     "secrets": "Never include ECID, serial number, private keys, personalized ticket data, or other device secrets.",
     "compatibility": "Inventory identity is not evidence of kernel, userspace, driver, or hardware compatibility."
+  },
+  "donor_release_policy": {
+    "rule": "AudioOS and iOS donor public version strings must match exactly, including major, minor, and patch components.",
+    "example_pair": {
+      "homepod_audioos": "27.3.1",
+      "iphone_se_2020_ios": "27.3.1"
+    },
+    "validation": "Compare verified ProductVersion values from each exact BuildManifest. Keep each ProductType, BuildVersion, build train, manifest hash, and IPSW hash independent.",
+    "mismatch_handling": "Mark donor pair unavailable or incomplete if exact version equality cannot be verified. Do not silently substitute a different release."
   }
 }
