@@ -4,17 +4,18 @@
 **Target:** iPhone SE (1st generation, iPhone8,4 / n69 / Apple A9)  
 **Target baseline:** iOS 15.8.8  
 **Proposed userspace donor:** iPhone SE (2nd generation, Apple A13), iOS 27.3  
-**Proposed kernel research donor:** HomePod (1st generation, Apple A8), AudioOS 27
+**Proposed kernel research donor:** HomePod (1st generation, Apple A8), AudioOS 27.3  
+**Donor release policy:** AudioOS and iOS donor versions must match exactly, including minor and patch versions (for example, AudioOS 27.3.1 paired with iOS 27.3.1).
 
 > This document records a research hypothesis and a component-provenance plan. It does not establish that the named firmware builds exist, are obtainable, or are mutually compatible. Verify exact product identifiers, build numbers, manifests, architectures, and hashes from locally obtained firmware before treating any donor relationship as evidence.
 
 ## 1. Objective
 
-Investigate whether selected components from the proposed AudioOS 27 and iOS 27.3 donor firmware can inform a native bring-up effort on the original iPhone SE. The target remains physical A9 hardware. The project does not define an emulator, virtual machine, or UI-only imitation as the intended result.
+Investigate whether selected components from the proposed AudioOS 27.3 and iOS 27.3 donor firmware can inform a native bring-up effort on the original iPhone SE. The target remains physical A9 hardware. The project does not define an emulator, virtual machine, or UI-only imitation as the intended result.
 
 The proposed division of research responsibilities is:
 
-- **HomePod Gen 1 / AudioOS 27:** a candidate source for studying XNU kernel implementation and low-level ARM64 platform code.
+- **HomePod Gen 1 / AudioOS 27.3:** a candidate source for studying XNU kernel implementation and low-level ARM64 platform code.
 - **iPhone SE (2020) / iOS 27.3:** candidate source for studying newer iOS userspace, frameworks, services, and application environment.
 - **iPhone SE (2016) / iOS 15.8.8:** target platform, firmware baseline, recovery reference, and source of device-specific hardware/boot evidence.
 
@@ -30,12 +31,22 @@ The project should not assume a simple stack in which an A8 kernel can be droppe
 4. Preserve or replace device-specific boot, DeviceTree, driver, firmware, SEP, baseband, and security dependencies only where evidence supports a valid approach.
 5. Validate each subsystem on dedicated test hardware before claiming functionality.
 
+## 2.1 Synchronized donor release policy
+
+The two donor operating systems are a matched release pair:
+
+- HomePod Gen 1 must use **AudioOS X.Y.Z**.
+- iPhone SE (2020) must use **iOS X.Y.Z**.
+- The complete public version string must match, including the patch component. For example, AudioOS 27.3.1 is paired with iOS 27.3.1, not iOS 27.3 or 27.4.
+
+This is a project selection rule for donor acquisition and comparison. It does **not** mean the two products share a build number, build train, ProductType, manifest, kernel configuration, or binary set. Record each product's exact BuildVersion, BuildManifest identity, component hashes, and IPSW hash independently. If a matching release pair cannot be verified from actual firmware metadata, mark the pair unavailable/incomplete rather than silently substituting a different release.
+
 ## 3. Component ownership and provenance
 
 | Area | Primary research source | Target-side requirement |
 |---|---|---|
-| XNU kernel code | AudioOS 27 candidate | A9-compatible kernel configuration, platform initialization, ABI and driver support must be demonstrated |
-| Kernel extensions / DriverKit-related components | AudioOS 27 candidate, plus target firmware | Only components with matching hardware and verified dependencies are candidates |
+| XNU kernel code | AudioOS 27.3 candidate | A9-compatible kernel configuration, platform initialization, ABI and driver support must be demonstrated |
+| Kernel extensions / DriverKit-related components | AudioOS 27.3 candidate, plus target firmware | Only components with matching hardware and verified dependencies are candidates |
 | iOS frameworks and libraries | iOS 27.3 candidate | Verify ARM64 availability, ABI expectations, dependencies, and kernel interfaces |
 | SpringBoard and system services | iOS 27.3 candidate | Verify launch, entitlement, service, and hardware-service dependencies |
 | DeviceTree | iPhone SE 2016 firmware | Keep target-specific; compare structures and required nodes rather than transplanting donor trees |
