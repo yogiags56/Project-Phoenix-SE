@@ -48,14 +48,17 @@ def parse_syscalls(text):
         rows.append({"number": number, "name": fn.group(1), "source_line": lineno,
                      "declaration": declaration})
     # Do not silently collapse duplicate numbers or names.
-    seen = set()
+    seen_numbers, seen_names = set(), set()
     unique = []
     for row in rows:
-        key = (row["number"], row["name"])
-        if key in seen:
-            skipped.append({"line": row["source_line"], "text": row["declaration"], "reason": "duplicate syscall identity"})
+        number, name = row["number"], row["name"]
+        if number in seen_numbers or name in seen_names:
+            skipped.append({"line": row["source_line"], "text": row["declaration"],
+                            "reason": "duplicate syscall number or function name"})
         else:
-            seen.add(key); unique.append(row)
+            seen_numbers.add(number)
+            seen_names.add(name)
+            unique.append(row)
     return unique, skipped
 
 def parse_symbols(text):
