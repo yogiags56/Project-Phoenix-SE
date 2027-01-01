@@ -33,6 +33,7 @@ That work is a reference for understanding firmware composition and compatibilit
 ## Latest research notes
 
 - [A8/A13 Hybrid Donor Architecture](docs/architecture/A8-A13-HYBRID-DONOR-ARCHITECTURE.md) — proposed research model using HomePod Gen 1 / AudioOS 27 as a kernel research donor, iPhone SE (2020) / iOS 27.3 as a userspace research donor, and iPhone SE (2016) / A9 as the native target. This is a proposal, not a compatibility or boot claim.
+- [Three-platform firmware inventory template](research/firmware/phoenix-three-platform-inventory.template.json) — records exact-build identity and provenance separately for the A9 target, A8 kernel research donor, and A13 userspace research donor. All unknown fields remain null until verified from exact firmware.
 - [PMU reference audit](research/PMU-REFERENCE-AUDIT.md) — static audit of the iOS 16.1 D2365-to-D2255 PMU patcher. Documents 70 rule entries, LDO control-flow redirects, personality changes, the sample guard, assumptions, and evidence still required. This is not hardware validation.
 - [Kernel Collection evidence audit](docs/research/KERNEL_COLLECTION_EVIDENCE_AUDIT.md) — static review of the existing KC, Mach-O, kext, dependency-graph and A9 profile pipeline, including exact-build provenance gaps.
 - [Kernel evidence-set workflow](docs/testing/KERNEL_EVIDENCE_SET_WORKFLOW.md) — reproducible process for binding target/donor reports to exact firmware identities before comparison.
