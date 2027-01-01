@@ -34,10 +34,45 @@ def manifest_identity(data: bytes):
     if not isinstance(obj,dict): raise ValueError("BuildManifest.plist root must be a dictionary")
     products=obj.get("SupportedProductTypes",[])
     if not isinstance(products,list): products=[]
+    raw_identities=obj.get("BuildIdentities",[])
+    if not isinstance(raw_identities,list): raw_identities=[]
+    identities=[]
+    for index,item in enumerate(raw_identities):
+        if not isinstance(item,dict): continue
+        info=item.get("Info",{})
+        if not isinstance(info,dict): info={}
+        manifest=item.get("Manifest",{})
+        if not isinstance(manifest,dict): manifest={}
+        components=[]
+        for component_name,component in manifest.items():
+            if not isinstance(component,dict): continue
+            component_info=component.get("Info",{})
+            if not isinstance(component_info,dict): component_info={}
+            components.append({
+              "component":str(component_name),
+              "path":component_info.get("Path"),
+              "is_encrypted":component_info.get("IsEncrypted"),
+              "trusted":component_info.get("Trusted"),
+              "digest_present":isinstance(component.get("Digest"),(bytes,bytearray)),
+              "digest_length":len(component["Digest"]) if isinstance(component.get("Digest"),(bytes,bytearray)) else None
+            })
+        identities.append({
+          "index":index,
+          "variant":info.get("Variant"),
+          "device_class":info.get("DeviceClass"),
+          "board_config":info.get("BoardConfig"),
+          "ap_chip_id":info.get("ApChipID"),
+          "ap_board_id":info.get("ApBoardID"),
+          "restore_behavior":info.get("RestoreBehavior"),
+          "component_names":sorted(str(x) for x in manifest.keys()),
+          "components":sorted(components,key=lambda x:x["component"])
+        })
     return {
       "product_build_version":obj.get("ProductBuildVersion"),
       "product_version":obj.get("ProductVersion"),
       "supported_product_types":sorted(set(x for x in products if isinstance(x,str))),
+      "build_identity_count":len(identities),
+      "build_identities":identities,
       "build_manifest_keys":sorted(str(k) for k in obj.keys())
     }
 
@@ -49,7 +84,9 @@ def inspect_ipsw(ipsw: Path, kernel_name: str, extract: Path|None=None):
         if len(manifests)!=1: raise ValueError(f"expected exactly one root BuildManifest.plist, found {len(manifests)}")
         manifest_info=z.getinfo(manifests[0])
         if manifest_info.file_size>64*1024*1024: raise ValueError("BuildManifest exceeds 64 MiB safety limit")
-        identity=manifest_identity(z.read(manifests[0]))
+        manifest_bytes=z.read(manifests[0])
+        manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest()
+        identity=manifest_identity(manifest_bytes)
         candidates=[n for n in names if PurePosixPath(n).name==PurePosixPath(kernel_name).name]
         if len(candidates)!=1: raise ValueError(f"expected exactly one ZIP member named {kernel_name}, found {len(candidates)}")
         member=candidates[0]
@@ -85,7 +122,8 @@ def inspect_ipsw(ipsw: Path, kernel_name: str, extract: Path|None=None):
           "scope":{"read_only_source":True,"ipsw_modified":False,"decrypts":False,
             "decompresses":False,"firmware_patched":False,"device_accessed":False},
           "ipsw":{"path":str(ipsw),"size_bytes":ipsw.stat().st_size,"sha256":sha256_file(ipsw)},
-          "build_manifest":{"archive_path":manifests[0],"size_bytes":manifest_info.file_size,**identity},
+          "build_manifest":{"archive_path":manifests[0],"size_bytes":manifest_info.file_size,
+            "sha256":manifest_sha256,**identity},
           "kernelcache":{"requested_basename":kernel_name,"archive_path":member,
             "compressed_size_bytes":info.compress_size,"uncompressed_size_bytes":size,
             "zip_compression_method":info.compress_type,"crc32_zip_metadata":f"{info.CRC:08x}",
